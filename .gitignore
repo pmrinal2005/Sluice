@@ -8,3 +8,11 @@ __pycache__/
 
 .venv/
 *.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+web/dist/
+next-env.d.ts
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml

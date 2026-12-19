@@ -2,9 +2,12 @@ name: Keepalive
 on:
   schedule:
     - cron: '*/10 * * * *'
+permissions: {contents: read}
 jobs:
   probe:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: vars.SLUICE_URL != ''
     steps:
       - uses: actions/checkout@v4
       - run: python scripts/keepalive_probe.py

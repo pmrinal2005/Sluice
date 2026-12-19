@@ -27,6 +27,7 @@ from api.core import (
     shed,
     vault,
 )
+from api.observability.logs import event
 from api.observability.metrics import stats
 from api.observability.spans import tracer
 from api.providers import aihub, autroute_client
@@ -220,6 +221,7 @@ async def complete(p: dict, request: Request):
                 repair=kind,
             )
             await telemetry.note(row)
+            event("completion", status=status, pii_count=sum(counts.values()))
             stats["requests_total"] += 1
             return JSONResponse(
                 dict(

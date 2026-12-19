@@ -1,25 +1,57 @@
 name: CI
 on: [push, pull_request]
+permissions: {contents: read}
 jobs:
   check:
-    env: {DATABASE_URL: postgres://postgres:postgres@localhost/postgres}
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost/postgres
+      TEST_REDIS_URL: redis://localhost:6379/15
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       db:
         image: postgres:16
         env: {POSTGRES_PASSWORD: postgres}
         ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install . ruff mypy pytest pytest-cov zstandard==0.26.0
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Locked runtime and disposable audit dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y redis-server libnss3
+          pip install uv
+          uv sync --frozen --no-install-project
+          uv pip install ruff mypy pytest pytest-cov
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: ruff check api scripts tests && mypy --strict api/core api/store
-      - run: python -m pytest --cov=api.core --cov-fail-under=85
       - run: python -m scripts.gen_corpus && git diff --exit-code corpora
+      - name: Model, six packs, OpenAPI, 5k p99 and core coverage
+        run: python -m pytest -s --cov=api.core --cov-fail-under=85
+      - run: python -m scripts.run_experiments && python -m scripts.test_tamper && python -m scripts.audit_no_pii
+      - run: npm ci && npx vite build web && python -m scripts.web_size
+      - run: npx next typegen && npx tsc --noEmit && npm run build
+      - name: Preview bridge, SSE and responsive console
+        run: |
+          node node_modules/next/dist/bin/next start -p 3200 & pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 8 --retry-connrefused http://localhost:3200/api/health
+          node tests/smoke.mjs http://localhost:3200
+          node tests/layout.mjs http://localhost:3200
+          node tests/console-flow.mjs http://localhost:3200
       - run: docker build -t sluice .
-      - run: docker run -d --network host -m 512m --name smoke -e DATABASE_URL=postgres://postgres:postgres@localhost/postgres sluice
-      - run: curl -fsS --retry 10 --retry-connrefused http://localhost:3000/readyz
+      - name: Single-worker 512 MiB smoke
+        run: |
+          docker run -d --network host -m 512m --cpus .25 --name smoke -e DATABASE_URL -e REDIS_URL=redis://localhost:6379/14 sluice
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors http://localhost:3000/readyz
+          docker exec smoke sh -c 'test $(cat /sys/fs/cgroup/memory.current) -lt 262144000'
       - name: 'arch:conformance'
         run: python -m scripts.arch_snapshot --live http://localhost:3000
-      - run: docker exec smoke sh -c 'test $(cat /sys/fs/cgroup/memory.current) -lt 262144000'
+      - run: docker stop --timeout 5 smoke && test "$(docker inspect -f '{{.State.ExitCode}}' smoke)" != 137

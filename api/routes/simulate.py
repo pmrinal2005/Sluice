@@ -59,7 +59,7 @@ async def execute(r, p):
     seen = set()
     counts = Counter()
     savings = Counter()
-    cost = raw = 0
+    cost = raw = tokens = naive_tokens = control = 0
     burst = r["mode"] == "chaos3"
     key = "lock:sim:" + r["id"]
     started = time.monotonic()
@@ -133,6 +133,10 @@ async def execute(r, p):
             raw += n_in * 0.5 + n_out * 2
             price = PRICES.get(tier)
             delta = n_in * price["in"] + min(n_out, 90) * price["out"] if price else 0
+            control += n_in * PRICES["T3"]["in"] + n_out * PRICES["T3"]["out"]
+            naive_tokens += n_in + n_out
+            if price:
+                tokens += n_in + n_out
             savings[tier] += (n_in * 0.5 + n_out * 2 - delta) / 1e6
             cost += delta
             counts[tier] += 1
@@ -152,7 +156,8 @@ async def execute(r, p):
             if i % 25 == 24 or i + 1 == r["n"]:
                 r.update(
                     t=i + 1,
-                    naive=stats(baseline, raw),
+                    tokens=tokens,
+                    naive=dict(stats(baseline, raw), tokens=naive_tokens),
                     routes=dict(counts),
                     savings=dict(savings),
                     **stats(hist, cost),
@@ -165,7 +170,7 @@ async def execute(r, p):
                 )
         r.update(
             falsifier={
-                "all_frontier_lpe": r["naive"]["lpe"],
+                "all_frontier_lpe": round(control / 1e6, 6),
                 "no_savings": cost >= raw,
             },
             measured_ms={k: statistics.median(v) for k, v in sample.items() if v}
