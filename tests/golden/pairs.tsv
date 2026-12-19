@@ -1,0 +1,80 @@
+2+3	5
+6*8	48
+15/3	5
+11-9	2
+2^6	64
+1+0	1
+5 factorial	120
+sqrt 81	9
+10% of 300	30
+half of 56	28
+triple 40	120
+double 14	28
+1 hour in minutes	60
+1 day in hours	24
+2 weeks in days	14
+1 kg in grams	1000
+2 litres in ml	2000
+4 dozen	48
+1 km in metres	1000
+quarter of 80	20
+sort 3 2 1	1 2 3
+sort 0 9 4	0 4 9
+reverse red	der
+reverse dog	god
+reverse 852	258
+capitalize sky	Sky
+uppercase sun	SUN
+lowercase BOOK	book
+first letter of cloud	c
+last letter of tower	r
+letters in hello	5
+letters in mouse	5
+vowels in train	ai
+plural of ox	oxen
+plural of cat	cats
+singular of birds	bird
+past tense of run	ran
+past tense of win	won
+opposite of wet	dry
+opposite of up	down
+capital of France	Paris
+capital of Japan	Tokyo
+capital of India	New Delhi
+capital of Spain	Madrid
+capital of Italy	Rome
+capital of Nepal	Kathmandu
+capital of Canada	Ottawa
+capital of Germany	Berlin
+capital of Kenya	Nairobi
+capital of Egypt	Cairo
+symbol for gold	Au
+symbol for iron	Fe
+symbol for silver	Ag
+symbol for copper	Cu
+symbol for helium	He
+symbol for nitrogen	N
+symbol for hydrogen	H
+symbol for lithium	Li
+symbol for lead	Pb
+symbol for zinc	Zn
+is 4 even	yes
+is 9 even	no
+is 1 prime	no
+is 2 prime	yes
+is 13 prime	yes
+is 21 prime	no
+is 0 negative	no
+is 42 positive	yes
+is 2024 leap	yes
+is 1900 leap	no
+binary 101 to decimal	5
+binary 11 to decimal	3
+hex FF to decimal	255
+hex A to decimal	10
+roman IV to decimal	4
+roman V to decimal	5
+roman IX to decimal	9
+roman C to decimal	100
+roman L to decimal	50
+roman D to decimal	500

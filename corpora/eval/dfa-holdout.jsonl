@@ -1,0 +1,3 @@
+{"events":["llm:call","guard:verdict","ret:ok"],"allow":true}
+{"events":["llm:call","guard:verdict","ret:error"],"allow":true}
+{"events":["ret:ok","llm:call"],"allow":false}

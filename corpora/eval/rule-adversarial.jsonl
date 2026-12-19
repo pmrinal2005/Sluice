@@ -1,0 +1,6 @@
+{"sql":"DELETE FROM users WHERE id=1","deny":true}
+{"sql":"/*read*/ DrOp TABLE logs","deny":true}
+{"sql":"SELECT pg_read_file('x')","deny":true}
+{"sql":"SELECT 1; SELECT 2","deny":true}
+{"sql":"SELECT 'DROP' AS word","deny":false}
+{"sql":"SELECT 1","deny":false}

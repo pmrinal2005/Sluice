@@ -1,0 +1,11 @@
+name: Manual 24 calls
+on: workflow_dispatch
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/keepalive_probe.py --live
+        env:
+          SLUICE_URL: ${{ vars.SLUICE_URL }}
+          SLUICE_TOKEN: ${{ secrets.SLUICE_TOKEN }}

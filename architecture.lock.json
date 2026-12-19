@@ -1,0 +1,233 @@
+{
+  "nodes": [
+    "Ingress(HTTPS)",
+    "SluiceCore",
+    "PromptIR(S0)",
+    "Router(S1)",
+    "PolicyEngine(S2)",
+    "Executor(S3)",
+    "Verifier(S4)",
+    "Ledger(S5)",
+    "ReplaySimulator",
+    "ManagedPostgres",
+    "ManagedRedis",
+    "ManagedBlob",
+    "AIHub_AutoRoute",
+    "AIHub_Models",
+    "AIHub_TriageAgent",
+    "CloudAIOperations",
+    "StudioCanvas"
+  ],
+  "edges": [
+    {
+      "source": "Ingress(HTTPS)",
+      "target": "SluiceCore",
+      "label": ""
+    },
+    {
+      "source": "SluiceCore",
+      "target": "PromptIR(S0)",
+      "label": ""
+    },
+    {
+      "source": "PromptIR(S0)",
+      "target": "Router(S1)",
+      "label": ""
+    },
+    {
+      "source": "Router(S1)",
+      "target": "PolicyEngine(S2)",
+      "label": ""
+    },
+    {
+      "source": "PolicyEngine(S2)",
+      "target": "Executor(S3)",
+      "label": ""
+    },
+    {
+      "source": "Executor(S3)",
+      "target": "Verifier(S4)",
+      "label": ""
+    },
+    {
+      "source": "Verifier(S4)",
+      "target": "Ledger(S5)",
+      "label": ""
+    },
+    {
+      "source": "PromptIR(S0)",
+      "target": "ManagedRedis",
+      "label": ""
+    },
+    {
+      "source": "Router(S1)",
+      "target": "ManagedRedis",
+      "label": ""
+    },
+    {
+      "source": "PolicyEngine(S2)",
+      "target": "ManagedRedis",
+      "label": ""
+    },
+    {
+      "source": "Ledger(S5)",
+      "target": "ManagedRedis",
+      "label": ""
+    },
+    {
+      "source": "Router(S1)",
+      "target": "ManagedPostgres",
+      "label": ""
+    },
+    {
+      "source": "PolicyEngine(S2)",
+      "target": "ManagedPostgres",
+      "label": ""
+    },
+    {
+      "source": "Ledger(S5)",
+      "target": "ManagedPostgres",
+      "label": ""
+    },
+    {
+      "source": "Ledger(S5)",
+      "target": "ManagedBlob",
+      "label": ""
+    },
+    {
+      "source": "Executor(S3)",
+      "target": "AIHub_AutoRoute",
+      "label": ""
+    },
+    {
+      "source": "AIHub_AutoRoute",
+      "target": "AIHub_Models",
+      "label": ""
+    },
+    {
+      "source": "PolicyEngine(S2)",
+      "target": "AIHub_TriageAgent",
+      "label": "hard cases only, capped 0.1 percent"
+    },
+    {
+      "source": "ReplaySimulator",
+      "target": "SluiceCore",
+      "label": ""
+    },
+    {
+      "source": "ReplaySimulator",
+      "target": "Ledger(S5)",
+      "label": ""
+    },
+    {
+      "source": "Ledger(S5)",
+      "target": "CloudAIOperations",
+      "label": ""
+    },
+    {
+      "source": "StudioCanvas",
+      "target": "Ingress(HTTPS)",
+      "label": "reads architecture.json"
+    }
+  ],
+  "bindings": {
+    "GET /healthz": [],
+    "GET /readyz": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /metrics": [],
+    "GET /.well-known/architecture.json": [],
+    "POST /v1/complete": [
+      "ManagedPostgres",
+      "ManagedRedis",
+      "ManagedBlob",
+      "AIHub_AutoRoute",
+      "AIHub_TriageAgent"
+    ],
+    "POST /v1/guard/check": [
+      "ManagedPostgres",
+      "ManagedRedis",
+      "ManagedBlob",
+      "AIHub_TriageAgent"
+    ],
+    "POST /v1/redact/preview": [],
+    "POST /v1/policies/packs": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /v1/policies/packs": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "POST /v1/policies/{pack}/mode": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "POST /v1/contracts": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /v1/contracts/{id}": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "POST /v1/routes/optimize": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /api/demo/traffic": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "POST /simulate/replay": [
+      "ManagedPostgres",
+      "ManagedRedis",
+      "ManagedBlob",
+      "AIHub_AutoRoute"
+    ],
+    "POST /simulate/chaos3": [
+      "ManagedPostgres",
+      "ManagedRedis",
+      "ManagedBlob",
+      "AIHub_AutoRoute"
+    ],
+    "GET /simulate/runs/{id}": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /simulate/runs/{id}/stream": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /simulate/runs/{id}/report": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /api/ops/summary": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /api/ops/events": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /api/ops/drift": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "GET /api/ops/rules": [
+      "ManagedPostgres",
+      "ManagedRedis"
+    ],
+    "POST /api/ops/evidence": [
+      "ManagedPostgres",
+      "ManagedBlob"
+    ],
+    "GET /api/ops/evidence/{id}/verify": [
+      "ManagedPostgres",
+      "ManagedBlob"
+    ]
+  },
+  "arch_hash": "609682b617f9affc7e297ec3baa97e1a8ef0c3aa54eb28b2ca5fc63fab9f2685"
+}

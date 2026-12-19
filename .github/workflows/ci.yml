@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: postgres}
+        ports: ['5432:5432']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install ruff mypy pytest pytest-cov zstandard==0.26.0
+      - run: ruff check api scripts tests && mypy --strict api/core api/store
+      - run: python -m pytest --cov=api.core --cov-fail-under=85
+      - run: python -m scripts.gen_corpus && git diff --exit-code corpora
+      - run: docker build -t sluice .
+      - run: docker run -d --network host -m 512m --name smoke -e DATABASE_URL=postgres://postgres:postgres@localhost/postgres sluice
+      - run: curl -fsS --retry 10 --retry-connrefused http://localhost:3000/api/health
+      - name: 'arch:conformance'
+        run: python -m scripts.arch_snapshot --live http://localhost:3000
+      - run: docker exec smoke sh -c 'test $(cat /sys/fs/cgroup/memory.current) -lt 262144000'

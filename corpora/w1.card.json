@@ -1,0 +1,14 @@
+{
+  "name": "W1",
+  "seed": 42,
+  "requests": 100000,
+  "duplicates": 22000,
+  "skeletons": 40,
+  "mix": {
+    "classify": 40000,
+    "extract": 35000,
+    "reason": 25000
+  },
+  "sha256": "7c79194f4663fe8c2b1e5aa761c26db7101988af5767133e063fe1bf117cf6ab",
+  "bytes": 785727
+}

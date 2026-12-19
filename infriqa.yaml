@@ -1,0 +1,7 @@
+name: sluice
+resources:
+  cpu: 0.25
+  memory: 512Mi
+scale:
+  min: 0
+  max: 1
