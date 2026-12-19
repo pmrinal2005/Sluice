@@ -1,22 +1,16 @@
-# Sluice v2 — P0 reference workspace
+# Sluice v2 — P2 review workspace
 
-This repository exposes the design registry, synthetic workload and offline calibration artifacts. The Next.js preview is an artifact explorer, **not** an admission proxy. No user prompts are forwarded or logged, and no live provider claims or headline savings are inferred from synthetic metrics.
+This checkout continues upstream `7686cb2`. See [PHASES.md](PHASES.md) for results and verification scope. No external provider results or production savings are claimed.
 
-## P0 checklist
+## Run locally
 
-- [ ] Exact deployment skeleton. Preview uses Next.js and Drizzle with PostgreSQL; Python is for offline calibration and registry generation. The Dockerfile packages the preview only. The Infriqa resource file is a draft, not a verified deployment.
-- [x] SQL migrations and demo seed, tested twice in a scratch schema. All 19 enumerated tables are represented. Columns are inferred because no verbatim DDL was supplied. Use the SQL migrations in order, not schema push, to preserve partitions. Rerun the partition migration monthly. Retention comments document intent, not an active archive job.
-- [x] Architecture registry and lock generation, 17 nodes and 22 edges. Bindings describe planned routes. The preview serves the snapshot at `/.well-known/architecture.json`.
-- [x] Hash-pinned W1 corpus, 80 handwritten pairs, initial rule and DFA evaluation fixtures. The small adversarial fixtures are not statistically meaningful benchmarks.
-- [x] Shared seeded synthetic generator, offline training notebook and export routine. Metrics in `models/cascade-v1/card.json` apply only to the synthetic holdout; coverage uses a 512-item split and discrete conformal scores.
-- [x] Two 200-tree model heads, LR fallback and 100 raw-score golden vectors; model below 500 KB and JSON parsing below 100 ms locally.
-- [ ] Full CI and container verification. Workflows include static checks, core coverage, graph conformance, corpus reproduction, preview Docker smoke, manual live probe and scheduled keepalive. No Docker daemon here. Dataplane OpenAPI and pack golden checks require the later-phase artifacts. Do not enable live probes on the preview.
-- [x] Local P0 numerical and static checks: Ruff, strict mypy on core/store, graph snapshot, model load, generator reproducibility, goldens and metrics.
-- [ ] Full phase signoff; P1–P3 have not started.
+Use a private PostgreSQL database and export `DATABASE_URL`. Startup applies the checksummed SQL migrations. The service currently uses the **demo** tenant. Use a trusted network only: operator endpoints and dry-run controls are not an authenticated tenant boundary.
 
-## Run the artifact preview
-
-Set `DATABASE_URL` to a PostgreSQL connection string in `.env`, run `npm ci` and `npm run dev`. The database indicator reflects a server-side connectivity check on page load. `/api/health` tests connectivity. Browse Architecture, Corpus, Models and Providers. The graph is a design view; moving dots indicate direction, not measured traffic. The hash badge validates internal consistency of the snapshot, not authenticity. CI compares the live response to the Python registry.
+- Production stack: Python 3.12, `uv sync --frozen`, `npm ci`, `npx vite build web`, then `uv run uvicorn api.main:app --loop asyncio --http h11 --workers 1 --no-access-log --port 3000`. The multi-stage Dockerfile builds Vite and serves it with the same FastAPI application. No Next server runs in that image.
+- Arena: `npm ci` then `npm run dev`. Next renders the shared console and checks PostgreSQL via Drizzle. Registered data routes launch a single loopback Python process on port 18674 via `scripts/preview.py` and forward streams. Python 3 and a prepared `.venv`, `SLUICE_PYTHON` or `uv` are needed. A clean sandbox can provision uv with pip and install the locked environment on first API access. The preview is not a second implementation of the policy engine.
+- With no external credentials the service uses bounded process-local cache, local files under `BLOB_DIR` (default `/tmp/sluice-objects`) and deterministic fake inference. Pulse **Demo** shows illustrative metrics; **Ledger** queries persisted requests. Replay uses modeled timing and token assumptions, not billed provider usage. Changes to policy mode affect the demo tenant in both views.
+- Optional integrations: `REDIS_URL`, `BLOB_URL` (HTTP GET/PUT base), `BLOB_TOKEN`, stable `SLUICE_SECRET` (required for remote storage), `AIHUB_AUTOROUTE_URL` (full OpenAI-compatible chat endpoint), `AIHUB_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`. Triage requires `ENABLE_TRIAGE=1`, `AIHUB_TRIAGE_URL`, and optionally `TRIAGE_MODEL`. Keep keys server-side. Use synthetic data until deployment-specific privacy review.
+- Validation: install `ruff mypy pytest pytest-cov` alongside project dependencies, then `ruff check api scripts tests`, `mypy --strict api/core api/store`, `python -m scripts.arch_snapshot`, `pytest --cov=api.core --cov-fail-under=85`, `python tests/boot.py`. Tests isolate database objects in a temporary schema; only set `TEST_REDIS_URL` for a disposable local instance. `node tests/layout.mjs http://127.0.0.1:3000` and `node tests/console-flow.mjs http://127.0.0.1:3000` need Chromium system libraries. Use `python -m scripts.verify_evidence UUID` with the same storage and secret as the service.
 
 ## Offline reproduction
 

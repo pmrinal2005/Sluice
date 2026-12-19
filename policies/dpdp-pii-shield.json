@@ -1,0 +1,30 @@
+{
+  "name": "dpdp-pii-shield",
+  "mode": "shadow",
+  "rules": [
+    {
+      "id": "dpdp-pii-shield.pii.present",
+      "trigger": "request_in",
+      "predicates": [
+        {
+          "name": "pii.present",
+          "value": null,
+          "not": false
+        }
+      ],
+      "enforce": "redact"
+    },
+    {
+      "id": "dpdp-pii-shield.pii.present",
+      "trigger": "llm_output",
+      "predicates": [
+        {
+          "name": "pii.present",
+          "value": null,
+          "not": false
+        }
+      ],
+      "enforce": "redact"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "tool-scope",
+  "mode": "shadow",
+  "rules": [
+    {
+      "id": "tool-scope.tool.in-allowlist",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "tool.in_allowlist",
+          "value": [
+            "sql",
+            "query",
+            "search",
+            "transfer",
+            "fetch"
+          ],
+          "not": true
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "tool-scope.amount.gt",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "amount.gt",
+          "value": 10000,
+          "not": false
+        }
+      ],
+      "enforce": "require_approval"
+    },
+    {
+      "id": "tool-scope.url.host-in",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "url.host_in",
+          "value": [
+            "example.org",
+            "example.com"
+          ],
+          "not": true
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "tool-scope.payload.bytes-gt",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "payload.bytes_gt",
+          "value": 65536,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    }
+  ]
+}

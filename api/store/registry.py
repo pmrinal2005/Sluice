@@ -2,7 +2,25 @@ import hashlib
 import json
 from typing import Any
 
-NODES = ["Ingress(HTTPS)", "SluiceCore", "PromptIR(S0)", "Router(S1)", "PolicyEngine(S2)", "Executor(S3)", "Verifier(S4)", "Ledger(S5)", "ReplaySimulator", "ManagedPostgres", "ManagedRedis", "ManagedBlob", "AIHub_AutoRoute", "AIHub_Models", "AIHub_TriageAgent", "CloudAIOperations", "StudioCanvas"]
+NODES = [
+    "Ingress(HTTPS)",
+    "SluiceCore",
+    "PromptIR(S0)",
+    "Router(S1)",
+    "PolicyEngine(S2)",
+    "Executor(S3)",
+    "Verifier(S4)",
+    "Ledger(S5)",
+    "ReplaySimulator",
+    "ManagedPostgres",
+    "ManagedRedis",
+    "ManagedBlob",
+    "AIHub_AutoRoute",
+    "AIHub_Models",
+    "AIHub_TriageAgent",
+    "CloudAIOperations",
+    "StudioCanvas",
+]
 EDGES = [
     (1, 2),
     (2, 3),

@@ -1,0 +1,42 @@
+{
+  "name": "loop-breaker",
+  "mode": "shadow",
+  "rules": [
+    {
+      "id": "loop-breaker.repeat.count-gte",
+      "trigger": "state_change",
+      "predicates": [
+        {
+          "name": "repeat.count_gte",
+          "value": 3,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "loop-breaker.step.count-gte",
+      "trigger": "state_change",
+      "predicates": [
+        {
+          "name": "step.count_gte",
+          "value": 25,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "loop-breaker.state.unchanged-for",
+      "trigger": "state_change",
+      "predicates": [
+        {
+          "name": "state.unchanged_for",
+          "value": 5,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    }
+  ]
+}

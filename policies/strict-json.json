@@ -1,0 +1,18 @@
+{
+  "name": "strict-json",
+  "mode": "shadow",
+  "rules": [
+    {
+      "id": "strict-json.schema.matches",
+      "trigger": "llm_output",
+      "predicates": [
+        {
+          "name": "schema.matches",
+          "value": null,
+          "not": true
+        }
+      ],
+      "enforce": "redact"
+    }
+  ]
+}

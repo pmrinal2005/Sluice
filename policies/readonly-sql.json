@@ -1,0 +1,67 @@
+{
+  "name": "readonly-sql",
+  "mode": "shadow",
+  "rules": [
+    {
+      "id": "readonly-sql.sql.verb-in",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "sql.verb_in",
+          "value": [
+            "DELETE",
+            "DROP",
+            "TRUNCATE",
+            "UPDATE",
+            "INSERT",
+            "ALTER",
+            "COPY",
+            "CREATE",
+            "GRANT",
+            "REVOKE",
+            "CALL",
+            "EXECUTE"
+          ],
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "readonly-sql.sql.has-no-where",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "sql.has_no_where",
+          "value": null,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "readonly-sql.sql.multi-statement",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "sql.multi_statement",
+          "value": null,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "readonly-sql.sql.dangerous-func",
+      "trigger": "tool_call",
+      "predicates": [
+        {
+          "name": "sql.dangerous_func",
+          "value": null,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    }
+  ]
+}

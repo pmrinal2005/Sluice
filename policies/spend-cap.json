@@ -1,0 +1,54 @@
+{
+  "name": "spend-cap",
+  "mode": "shadow",
+  "rules": [
+    {
+      "id": "spend-cap.tokens.gt",
+      "trigger": "request_in",
+      "predicates": [
+        {
+          "name": "tokens.gt",
+          "value": 4096,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "spend-cap.tokens.gt",
+      "trigger": "llm_output",
+      "predicates": [
+        {
+          "name": "tokens.gt",
+          "value": 4096,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "spend-cap.lpe.gt",
+      "trigger": "request_in",
+      "predicates": [
+        {
+          "name": "lpe.gt",
+          "value": 1000,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    },
+    {
+      "id": "spend-cap.lpe.gt",
+      "trigger": "llm_output",
+      "predicates": [
+        {
+          "name": "lpe.gt",
+          "value": 1000,
+          "not": false
+        }
+      ],
+      "enforce": "stop"
+    }
+  ]
+}
